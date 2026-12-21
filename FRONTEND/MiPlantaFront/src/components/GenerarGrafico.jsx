@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import axios from "axios";
+import { extraerDatosGrafica } from "../utils/grafico";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -26,50 +27,34 @@ ChartJS.register(
 
 const URL = `http://${import.meta.env.VITE_BACK_HOST}:${import.meta.env.VITE_BACK_PORT}`;
 
-function formatearFecha(fecha, promedio) {
-  if (promedio == "1") {
-    return new Date(fecha).toLocaleString({
-      dateStyle: "short",
-      timeStyle: "short",
-    });
-  } else {
-    return fecha.split("T")[0];
-  }
-}
-
 const GenerarGrafico = ({ tipoDato, fecha1, fecha2, todoPromedio }) => {
   const [datos, setDatos] = useState({ fecha: [], dato: [] });
 
-  if (tipoDato == "0") {
-    return null;
-  }
-
-  const ObtenerDatos = async () => {
-    try {
-      const resultado = await axios.get(`${URL}/datosGrafica`, {
-        params: {
-          tipoDato,
-          fecha1,
-          fecha2,
-          todoPromedio,
-        },
-      });
-      setDatos({
-        fecha: resultado.data.map((d) => formatearFecha(d.fecha, todoPromedio)),
-        dato: resultado.data.map(
-          (d) => d.promedio ?? d.humedad ?? d.temperatura,
-        ),
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
+    const obtenerDatos = async () => {
+      try {
+        const resultado = await axios.get(`${URL}/datosGrafica`, {
+          params: {
+            tipoDato,
+            fecha1,
+            fecha2,
+            todoPromedio,
+          },
+        });
+        setDatos(extraerDatosGrafica(resultado.data, todoPromedio));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
     if (tipoDato !== "0" && fecha1 !== "" && fecha2 !== "") {
-      ObtenerDatos();
+      obtenerDatos();
     }
   }, [tipoDato, fecha1, fecha2, todoPromedio]);
+
+  if (tipoDato === "0") {
+    return null;
+  }
 
   let tipoDatoString = "";
 
