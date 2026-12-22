@@ -1,8 +1,8 @@
 from sensor_logic import calcular_humedad, decodificar_temperatura
 
 
-IP = ""
-PUERTO = ""
+IP = "192.168.1.112"
+PUERTO = "3000"
 TIEMPO_LIMITE_SEGUNDOS = 10
 
 
