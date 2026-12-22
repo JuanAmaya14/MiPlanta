@@ -1,79 +1,65 @@
-import time
-import board
-import busio
-from adafruit_ads1x15.ads1115 import ADS1115
-from adafruit_ads1x15.analog_in import AnalogIn
-import requests
-import spidev
+from sensor_logic import calcular_humedad, decodificar_temperatura
+
 
 IP = ""
 PUERTO = ""
-VALORAIRE = 2.55
-VALORAGUA = 1.53
-
-I2C = busio.I2C(board.SCL, board.SDA)
-ADS = ADS1115(I2C)
-CHANNEL = AnalogIn(ADS, 0)
-
-spi = spidev.SpiDev()
-spi.open(0, 0)
-spi.max_speed_hz = 5000000
+TIEMPO_LIMITE_SEGUNDOS = 10
 
 
-def LeerTemperatura():
-    data = spi.readbytes(2)
-
-    value = (data[0] << 8) | data[1]
-
-    # Verificar si la termocupla está conectada
-    if value & 0x4:
-        return None
-
-    # Extraer temperatura
-    temp = (value >> 3) * 0.25
-    return temp
+def LeerTemperatura(sensor):
+    return decodificar_temperatura(sensor.readbytes(2))
 
 
-def LeerHumedad():
-
-    voltaje = CHANNEL.voltage
-    porcentaje = (VALORAIRE - voltaje) / (VALORAIRE - VALORAGUA) * 100
-
-    if porcentaje < 0:
-        porcentaje = 0
-    elif porcentaje > 100:
-        porcentaje = 100
-
-    return int(porcentaje)
+def LeerHumedad(channel):
+    return calcular_humedad(channel.voltage)
 
 
-while True:
-    try:
-        humedad = LeerHumedad()
-        temperatura = LeerTemperatura()
+def main():
+    import time
 
-        if temperatura is None:
-            raise ValueError("Termocupla desconectada")
+    import board
+    import busio
+    import requests
+    import spidev
+    from adafruit_ads1x15.ads1115 import ADS1115
+    from adafruit_ads1x15.analog_in import AnalogIn
 
-        resp = requests.post(
-            "http://" + IP + ":" + PUERTO + "/crearregistro",
-            json={"humedad": humedad, "temperatura": temperatura},
-        )
-        print(resp.json())
-    except ValueError as e:
-        print(f"\nError capturado: {e}")
+    i2c = busio.I2C(board.SCL, board.SDA)
+    ads = ADS1115(i2c)
+    channel = AnalogIn(ads, 0)
 
-    except RequestException as e:
-        print("\nError de conexión con el servidor")
-        print(e)
+    spi = spidev.SpiDev()
+    spi.open(0, 0)
+    spi.max_speed_hz = 5000000
 
-    except OSError as e:
-        print("\nError con sensores (I2C o SPI)")
-        print(e)
+    while True:
+        try:
+            humedad = LeerHumedad(channel)
+            temperatura = LeerTemperatura(spi)
 
-    except Exception as e:
-        print(f"\nOcurrio un error inesperado: {e}")
-        if "resp" in locals():
-            print(resp.text)
+            if temperatura is None:
+                raise ValueError("Termocupla desconectada")
 
-    time.sleep(3600)
+            response = requests.post(
+                f"http://{IP}:{PUERTO}/crearregistro",
+                json={"humedad": humedad, "temperatura": temperatura},
+                timeout=TIEMPO_LIMITE_SEGUNDOS,
+            )
+            response.raise_for_status()
+            print(response.json())
+        except ValueError as error:
+            print(f"\nError capturado: {error}")
+        except requests.exceptions.RequestException as error:
+            print("\nError de conexión con el servidor")
+            print(error)
+        except OSError as error:
+            print("\nError con sensores (I2C o SPI)")
+            print(error)
+        except Exception as error:
+            print(f"\nOcurrió un error inesperado: {error}")
+
+        time.sleep(3600)
+
+
+if __name__ == "__main__":
+    main()

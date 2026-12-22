@@ -20,20 +20,19 @@ function FormGraficos() {
   });
   const [todoPromedio, setTodoPromedio] = useState("0");
 
-  const LimiteFechas = async () => {
-    try {
-      const resultado = await axios.get(`${URL}/rangoFechas`);
-      const { data } = resultado;
-      setRangoFechas({
-        fechaMinima: formatearFecha(resultado.data[0].fechaMinima),
-        fechaMaxima: formatearFecha(resultado.data[0].fechaMaxima),
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
+    const LimiteFechas = async () => {
+      try {
+        const resultado = await axios.get(`${URL}/rangoFechas`);
+        setRangoFechas({
+          fechaMinima: formatearFecha(resultado.data[0].fechaMinima),
+          fechaMaxima: formatearFecha(resultado.data[0].fechaMaxima),
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
     LimiteFechas();
   }, []);
 

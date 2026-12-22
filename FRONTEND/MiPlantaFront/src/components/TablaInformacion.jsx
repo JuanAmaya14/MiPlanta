@@ -18,36 +18,35 @@ function TablaInformacion() {
     promedioTemperatura: 0,
   });
 
-  const ObtenerPromedios = async () => {
-    try {
-      const resultado = await axios.get(`${URL}/promedios`);
-      const { data } = resultado;
-      setDatosPromedio({
-        promedioHumedad: Number(resultado.data[0].promedioHumedad),
-        promedioTemperatura: Number(resultado.data[0].promedioTemperatura),
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const ObtenerDatos = async () => {
-    try {
-      const resultado = await axios.get(`${URL}/registros`);
-      const registros = resultado.data.map((d) => ({
-        id: d.idRegistro,
-        humedad: d.humedad,
-        temperatura: d.temperatura,
-        fecha: formatearFecha(d.fecha),
-      }));
-
-      setDatosTabla(registros);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
+    const ObtenerPromedios = async () => {
+      try {
+        const resultado = await axios.get(`${URL}/promedios`);
+        setDatosPromedio({
+          promedioHumedad: Number(resultado.data[0].promedioHumedad),
+          promedioTemperatura: Number(resultado.data[0].promedioTemperatura),
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    const ObtenerDatos = async () => {
+      try {
+        const resultado = await axios.get(`${URL}/registros`);
+        const registros = resultado.data.map((d) => ({
+          id: d.idRegistro,
+          humedad: d.humedad,
+          temperatura: d.temperatura,
+          fecha: formatearFecha(d.fecha),
+        }));
+
+        setDatosTabla(registros);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
     ObtenerDatos();
     ObtenerPromedios();
 

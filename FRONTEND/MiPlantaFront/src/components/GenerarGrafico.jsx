@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import axios from "axios";
+import { describirModo, extraerDatosGrafica } from "../utils/grafico";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -26,50 +27,34 @@ ChartJS.register(
 
 const URL = `http://${import.meta.env.VITE_BACK_HOST}:${import.meta.env.VITE_BACK_PORT}`;
 
-function formatearFecha(fecha, promedio) {
-  if (promedio == "1") {
-    return new Date(fecha).toLocaleString({
-      dateStyle: "short",
-      timeStyle: "short",
-    });
-  } else {
-    return fecha.split("T")[0];
-  }
-}
-
 const GenerarGrafico = ({ tipoDato, fecha1, fecha2, todoPromedio }) => {
   const [datos, setDatos] = useState({ fecha: [], dato: [] });
 
-  if (tipoDato == "0") {
-    return null;
-  }
-
-  const ObtenerDatos = async () => {
-    try {
-      const resultado = await axios.get(`${URL}/datosGrafica`, {
-        params: {
-          tipoDato,
-          fecha1,
-          fecha2,
-          todoPromedio,
-        },
-      });
-      setDatos({
-        fecha: resultado.data.map((d) => formatearFecha(d.fecha, todoPromedio)),
-        dato: resultado.data.map(
-          (d) => d.promedio ?? d.humedad ?? d.temperatura,
-        ),
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
+    const obtenerDatos = async () => {
+      try {
+        const resultado = await axios.get(`${URL}/datosGrafica`, {
+          params: {
+            tipoDato,
+            fecha1,
+            fecha2,
+            todoPromedio,
+          },
+        });
+        setDatos(extraerDatosGrafica(resultado.data, todoPromedio));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
     if (tipoDato !== "0" && fecha1 !== "" && fecha2 !== "") {
-      ObtenerDatos();
+      void obtenerDatos();
     }
   }, [tipoDato, fecha1, fecha2, todoPromedio]);
+
+  if (tipoDato === "0") {
+    return null;
+  }
 
   let tipoDatoString = "";
 
@@ -79,17 +64,6 @@ const GenerarGrafico = ({ tipoDato, fecha1, fecha2, todoPromedio }) => {
       break;
     case "2":
       tipoDatoString = "temperatura (°C)";
-      break;
-  }
-
-  let modoTexto = "";
-
-  switch (todoPromedio) {
-    case "0":
-      modoTexto = "todos los registros";
-      break;
-    case "1":
-      modoTexto = "promedio por dia";
       break;
   }
 
@@ -112,7 +86,7 @@ const GenerarGrafico = ({ tipoDato, fecha1, fecha2, todoPromedio }) => {
       legend: { position: "top" },
       title: {
         display: true,
-        text: `La ${tipoDatoString} entre el ${fecha1} y el ${fecha2} (${modoTexto}).`,
+        text: `La ${tipoDatoString} entre el ${fecha1} y el ${fecha2} (${describirModo(todoPromedio)}).`,
       },
     },
   };
