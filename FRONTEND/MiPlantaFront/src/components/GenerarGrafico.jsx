@@ -48,7 +48,7 @@ const GenerarGrafico = ({ tipoDato, fecha1, fecha2, todoPromedio }) => {
     };
 
     if (tipoDato !== "0" && fecha1 !== "" && fecha2 !== "") {
-      obtenerDatos();
+      void obtenerDatos();
     }
   }, [tipoDato, fecha1, fecha2, todoPromedio]);
 
