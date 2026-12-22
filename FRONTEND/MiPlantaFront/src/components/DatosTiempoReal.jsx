@@ -4,19 +4,19 @@ import axios from "axios";
 const URL = `http://${import.meta.env.VITE_BACK_HOST}:${import.meta.env.VITE_BACK_PORT}`;
 
 function DatosTiempoReal() {
-  const ObtenerUltimoDato = async () => {
-    try {
-      const resultado = await axios.get(`${URL}/ultimoregistro`);
-      const { data } = resultado;
-      setDatos(resultado.data[0]);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const [datos, setDatos] = useState([]);
+  const [datos, setDatos] = useState({});
 
   useEffect(() => {
+    const ObtenerUltimoDato = async () => {
+      try {
+        const resultado = await axios.get(`${URL}/ultimoregistro`);
+        // Sin registros la respuesta es una lista vacía
+        setDatos(resultado.data[0] ?? {});
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
     ObtenerUltimoDato();
 
     const intervalo = setInterval(() => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import axios from "axios";
-import { extraerDatosGrafica } from "../utils/grafico";
+import { describirModo, extraerDatosGrafica } from "../utils/grafico";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -67,17 +67,6 @@ const GenerarGrafico = ({ tipoDato, fecha1, fecha2, todoPromedio }) => {
       break;
   }
 
-  let modoTexto = "";
-
-  switch (todoPromedio) {
-    case "0":
-      modoTexto = "todos los registros";
-      break;
-    case "1":
-      modoTexto = "promedio por dia";
-      break;
-  }
-
   const data = {
     labels: datos.fecha,
     datasets: [
@@ -97,7 +86,7 @@ const GenerarGrafico = ({ tipoDato, fecha1, fecha2, todoPromedio }) => {
       legend: { position: "top" },
       title: {
         display: true,
-        text: `La ${tipoDatoString} entre el ${fecha1} y el ${fecha2} (${modoTexto}).`,
+        text: `La ${tipoDatoString} entre el ${fecha1} y el ${fecha2} (${describirModo(todoPromedio)}).`,
       },
     },
   };

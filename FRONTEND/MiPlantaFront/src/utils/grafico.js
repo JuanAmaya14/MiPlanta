@@ -1,5 +1,5 @@
-export function formatearFecha(fecha, promedio) {
-  if (promedio === "1") {
+export function formatearFecha(fecha, todoPromedio) {
+  if (todoPromedio === "1") {
     return new Date(fecha).toLocaleString("es-ES", {
       dateStyle: "short",
       timeStyle: "short",
@@ -7,6 +7,11 @@ export function formatearFecha(fecha, promedio) {
   }
 
   return fecha.split("T")[0];
+}
+
+// "0" es promedio por día y "1" todos los registros, igual que en el backend
+export function describirModo(todoPromedio) {
+  return todoPromedio === "1" ? "todos los registros" : "promedio por dia";
 }
 
 export function extraerDatosGrafica(registros, todoPromedio) {
