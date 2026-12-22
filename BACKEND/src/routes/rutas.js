@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const proxyControlador = require("../proxy/proxyControlador");
+const proxyControlador = require("../Controller/Controlador");
 
 //ver registros
 router.get("/registros", proxyControlador.obtenerRegistros);

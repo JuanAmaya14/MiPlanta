@@ -1,4 +1,4 @@
-const controller = require("../controller/controlador");
+const controller = require("../Services/Servicios");
 
 //capa antes de ir al controlador
 
